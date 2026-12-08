@@ -32,6 +32,10 @@ LAYERS = {
                  "left join pudu.mv_pudu_road_distance d on d.id = k.id "
                  "where p.species_id = (select s.id from pudu.species s where s.code = 'pudu') "
                  "order by p.id",
+    "pudu_cluster": "select cluster_id, pudus, first_date, last_date, area_km2, pudus_per_km2, "
+                    "st_asbinary(geom) as geom from pudu.mv_pudu_cluster",
+    "risk_grid": "select cell_id, area_km2, pudus, pumas, dogs, road_km, settlement_share, water_share, "
+                 "threats, risk_class, st_asbinary(geom) as geom from pudu.mv_risk_grid",
 }
 
 OBSERVATION_SQL = """

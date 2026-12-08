@@ -46,6 +46,8 @@ services:
       -f /pudu/sql/maintenance.sql
       -f /pudu/sql/crud.sql
       -f /pudu/sql/analysis_functions.sql
+      -f /pudu/sql/advanced_analysis.sql
+      -f /pudu/sql/qgis_layers.sql
       -c "select coalesce(rejection_reason, 'aceptada') as observations, count(*) as records
           from staging.raw_observation group by 1 order by 2 desc"
 
@@ -102,6 +104,54 @@ services:
     volumes:
       - ./:/pudu:ro
     command: psql -v ON_ERROR_STOP=1 -P pager=off -f /pudu/sql/explain_analyze.sql
+
+  advanced:
+    image: postgis/postgis:16-3.4
+    profiles: ["tools"]
+    depends_on:
+      postgis:
+        condition: service_healthy
+    environment: *connection
+    volumes:
+      - ./:/pudu:ro
+    command: >-
+      psql -v ON_ERROR_STOP=1 --single-transaction
+      -f /pudu/sql/maintenance.sql
+      -f /pudu/sql/advanced_analysis.sql
+      -f /pudu/sql/qgis_layers.sql
+
+  analysis:
+    image: postgis/postgis:16-3.4
+    profiles: ["tools"]
+    depends_on:
+      postgis:
+        condition: service_healthy
+    environment: *connection
+    volumes:
+      - ./:/pudu:ro
+    command: psql -v ON_ERROR_STOP=1 -P pager=off -f /pudu/sql/advanced_queries.sql
+
+  quality:
+    image: postgis/postgis:16-3.4
+    profiles: ["tools"]
+    depends_on:
+      postgis:
+        condition: service_healthy
+    environment: *connection
+    volumes:
+      - ./:/pudu:ro
+    command: psql -v ON_ERROR_STOP=1 -P pager=off -f /pudu/sql/quality_review.sql
+
+  perf:
+    image: postgis/postgis:16-3.4
+    profiles: ["tools"]
+    depends_on:
+      postgis:
+        condition: service_healthy
+    environment: *connection
+    volumes:
+      - ./:/pudu:ro
+    command: psql -v ON_ERROR_STOP=1 -P pager=off -f /pudu/sql/perf_comparison.sql
 
   crud_demo:
     image: postgis/postgis:16-3.4

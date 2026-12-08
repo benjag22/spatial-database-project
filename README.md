@@ -6,7 +6,8 @@
 docker compose up -d                 # 1. levanta PostGIS
 uv sync                              # 2. dependencias de Python
 uv run download                      # 3. GBIF + SIMBIO + BCN a data/ (unos minutos)
-# 3b. Dryad no se descarga automáticamente: bajar el CSV de https://doi.org/10.5061/dryad.k6djh9wj8
+# 3b. Dryad no se puede descargar automáticamente (la página exige un captcha y no ofrece API).
+#     Bajar el CSV a mano desde https://doi.org/10.5061/dryad.k6djh9wj8
 #     y guardarlo como data/observations/dryad_puma.csv (necesita las columnas detection y country)
 uv run to_sql                        # 4. genera data/sql/*.sql
 docker compose run --rm load         # 5. carga todo y muestra cuántas observaciones se aceptaron
@@ -28,6 +29,29 @@ uv run export layer risk_zone --format geojson   # risk_zone, safe_zone, settlem
 ```
 
 Los archivos exportados quedan en `exports/`.
+
+## Análisis avanzado
+
+```bash
+docker compose run --rm advanced     # crea clústeres, grilla de riesgo, funciones y vistas de QGIS en una base ya cargada (load ya los incluye)
+docker compose run --rm analysis     # calibración de DBSCAN, clústeres, grilla, series temporales y prueba de sesgo con puntos aleatorios
+docker compose run --rm quality      # revisión de calidad de datos (solo informa, no corrige)
+docker compose run --rm perf         # cada optimización medida contra su alternativa (revierte todo, tarda varios minutos)
+```
+
+* `pudu.pudu_clusters(eps_m, min_puntos, incertidumbre_max_m)`: DBSCAN sobre los pudúes fuera del agua, en UTM 18S. Por defecto 1000 m y 10 puntos. `pudu.mv_pudu_cluster` guarda el resultado por defecto.
+* `pudu.mv_risk_grid`: grilla hexagonal de 1500 m de lado sobre las comunas con pudúes. Cuenta pudúes, pumas y perros, kilómetros de camino, parte cubierta por buffers de asentamientos y parte de agua. Los umbrales están al inicio de la vista (`p`). Clase `bajo` con 0 o 1 amenazas activas, `medio` con 2, `alto` con 3 o 4 y `agua` si más de la mitad de la celda es agua.
+* `pudu.observation_counts(periodo, especie, región)` con periodo `year` o `month`, y `pudu.threat_trend_by_year(radio_m, ventana_años, incertidumbre_max_m)`.
+* `pudu.refresh_derived()` refresca también las vistas nuevas.
+
+## Pendientes
+
+* Corrección de calidad de datos. Hoy solo se informa (`sql/quality_review.sql`): comunas BCN que se solapan, observaciones sobre cuerpos de agua y registros con incertidumbre alta. Decidir y aplicar la corrección queda pendiente.
+* Descarga automática de Dryad, no es posible por el captcha.
+
+## QGIS
+
+Capas listas en el esquema `pudu` con prefijo `qgis_` (`qgis_pudu`, `qgis_puma`, `qgis_dog`, `qgis_pudu_risk`, `qgis_settlement_buffer`, `qgis_risk_zone`, `qgis_safe_zone`, `qgis_water`, `qgis_snaspe`, `qgis_pudu_cluster`, `qgis_risk_grid`). Conexión: host `localhost`, puerto `5435`, base `pudu`, usuario y clave `postgres`.
 
 ## Reemplazo de capas BCN (RF17)
 

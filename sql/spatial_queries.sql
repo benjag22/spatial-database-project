@@ -1,5 +1,9 @@
 
 -- Distancia (en metros) de cada pudú al camino más cercano --
+-- "order by r.geom <-> p.geom limit 5" usa el índice GiST para traer los 5 caminos más cercanos sin recorrer toda la red vial.
+-- <-> ordena por distancia plana en grados, y un grado de longitud mide menos que uno de latitud en Chile, así que el
+-- primero de la lista no siempre es el más cercano en metros. Por eso se toman 5 candidatos y se elige el mínimo de
+-- st_distance sobre geography, que está en metros. advanced_queries.sql (knn_validation) mide cuántas veces 5 no alcanza.
 select p.id,
        p.observation_date,
        round((select min(st_distance(c.geom::geography, p.geom::geography))
@@ -12,6 +16,11 @@ limit 10;
 
 
 -- Pudúes cerca de amenazas (con ST_DWithin) --
+-- Cada condición va en dos pasos. st_dwithin(geom, geom, 0.02) es planar, en grados, y usa el índice GiST de geometry.
+-- 0.02 grados equivalen a más de 1000 m en todo el territorio chileno (en longitud, 0,02 grados miden unos 1,0 km
+-- recién a los 64° de latitud), así que nunca descarta un punto que esté dentro de 1000 m.
+-- st_dwithin(geom::geography, geom::geography, 1000) mide los 1000 m exactos sobre el elipsoide.
+-- El primero acota los candidatos de forma barata y el segundo da el resultado correcto en metros.
 select count(*) as pudus,
 
        count(*) filter (where exists (
@@ -95,6 +104,10 @@ where s.code = 'pudu';
 
 
 -- Solapamiento con áreas protegidas (SNASPE) --
+-- mv_protected_area_sub guarda cada área subdividida en varias piezas con el mismo protected_area_id.
+-- Un pudú sobre el borde compartido por dos piezas de la misma área cumple st_intersects con ambas y el join lo repite.
+-- count(distinct p.id) cuenta cada pudú una sola vez por área. Un pudú dentro de dos áreas distintas
+-- (por ejemplo una reserva dentro de un parque) sí aparece en ambas filas, por eso la suma de la columna puede superar el total.
 select a.name, a.protected_area_type, count(distinct p.id) as pudus
 from pudu.mv_protected_area_sub a
 join pudu.observation p on st_intersects(a.geom, p.geom)
