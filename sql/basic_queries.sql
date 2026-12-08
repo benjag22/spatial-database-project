@@ -58,7 +58,7 @@ order by records desc;
 select count(*) as pudus,
        count(*) filter (where inside) as in_snaspe,
        round(100.0 * count(*) filter (where inside) / nullif(count(*), 0), 1) as percentage
-from (select exists (select 1 from pudu.mv_protected_area_sub a where st_intersects(a.geom, o.geom)) as inside
+from (select exists (select 1 from pudu.protected_area a where st_intersects(a.geom, o.geom)) as inside
       from pudu.observation o
       join pudu.species sp on sp.id = o.species_id
       where sp.code = 'pudu') x;

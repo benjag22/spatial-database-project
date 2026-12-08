@@ -39,7 +39,7 @@ docker compose run --rm quality      # revisión de calidad de datos (solo infor
 docker compose run --rm perf         # cada optimización medida contra su alternativa (revierte todo, tarda varios minutos)
 ```
 
-* `pudu.pudu_clusters(eps_m, min_puntos, incertidumbre_max_m)`: DBSCAN sobre los pudúes fuera del agua, en UTM 18S. Por defecto 1000 m y 10 puntos. `pudu.mv_pudu_cluster` guarda el resultado por defecto.
+* `pudu.pudu_clusters(eps_m, min_puntos, incertidumbre_max_m)`: DBSCAN sobre los pudúes fuera del agua, en UTM 18S. Agrupa por coordenada distinta y aplica el mínimo como pudúes por clúster. Por defecto 1000 m y 10 pudúes. `pudu.mv_pudu_cluster` guarda el resultado por defecto.
 * `pudu.mv_risk_grid`: grilla hexagonal de 1500 m de lado sobre las comunas con pudúes. Cuenta pudúes, pumas y perros, kilómetros de camino, parte cubierta por buffers de asentamientos y parte de agua. Los umbrales están al inicio de la vista (`p`). Clase `bajo` con 0 o 1 amenazas activas, `medio` con 2, `alto` con 3 o 4 y `agua` si más de la mitad de la celda es agua.
 * `pudu.observation_counts(periodo, especie, región)` con periodo `year` o `month`, y `pudu.threat_trend_by_year(radio_m, ventana_años, incertidumbre_max_m)`.
 * `pudu.refresh_derived()` refresca también las vistas nuevas.

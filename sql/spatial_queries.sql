@@ -104,16 +104,16 @@ where s.code = 'pudu';
 
 
 -- Solapamiento con áreas protegidas (SNASPE) --
--- mv_protected_area_sub guarda cada área subdividida en varias piezas con el mismo protected_area_id.
--- Un pudú sobre el borde compartido por dos piezas de la misma área cumple st_intersects con ambas y el join lo repite.
--- count(distinct p.id) cuenta cada pudú una sola vez por área. Un pudú dentro de dos áreas distintas
--- (por ejemplo una reserva dentro de un parque) sí aparece en ambas filas, por eso la suma de la columna puede superar el total.
+-- Se une con el polígono completo de cada área, así cada par (área, pudú) aparece una sola vez. Con las piezas
+-- subdivididas era más lento (ver perf_comparison.sql). count(distinct p.id) se mantiene como resguardo.
+-- Un pudú dentro de dos áreas distintas (por ejemplo una reserva dentro de un parque) sí aparece en ambas filas,
+-- por eso la suma de la columna puede superar el total.
 select a.name, a.protected_area_type, count(distinct p.id) as pudus
-from pudu.mv_protected_area_sub a
+from pudu.protected_area a
 join pudu.observation p on st_intersects(a.geom, p.geom)
 join pudu.species s on s.id = p.species_id
 where s.code = 'pudu'
-group by a.protected_area_id, a.name, a.protected_area_type
+group by a.id, a.name, a.protected_area_type
 order by pudus desc
 limit 10;
 

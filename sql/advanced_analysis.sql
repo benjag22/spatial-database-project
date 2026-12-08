@@ -3,14 +3,16 @@
 
 -- Agua subdividida. mv_water_union es un solo polígono enorme, subdividirlo permite usar el índice GiST
 -- por pieza. Las piezas no se solapan, por lo que sumar áreas de intersecciones no cuenta nada dos veces.
-drop materialized view if exists pudu.mv_water_sub;
+drop materialized view if exists pudu.mv_water_sub cascade;
 create materialized view pudu.mv_water_sub as
 select st_subdivide(geom, 255) as geom from pudu.mv_water_union;
 create index mv_water_sub_gix on pudu.mv_water_sub using gist (geom);
 
--- RF12: agrupación por densidad (DBSCAN) de los pudúes. El cálculo es planar, por eso va en UTM 18S (EPSG:32718),
--- zona donde cae la distribución del pudú. Un punto con pocos vecinos dentro de p_eps_m es ruido (sin clúster).
--- El polígono de cada clúster es su envolvente cóncava más 100 m, para que siempre sea un polígono.
+-- RF12: agrupación por densidad (DBSCAN) de los pudúes. El cálculo es planar, por eso va en UTM 18S (EPSG:32718).
+-- Los registros caen en pocas coordenadas distintas (hasta 2360 en un punto), por lo que DBSCAN sobre registros
+-- colapsa cada clúster a un punto. Se agrupan los registros por coordenada y se aplica DBSCAN a los puntos distintos
+-- con minpoints 1, así los puntos a menos de p_eps_m quedan encadenados. p_min_points es el mínimo de pudúes
+-- (registros) por clúster. El polígono es la unión de buffers de p_eps_m / 2.
 create or replace function pudu.pudu_clusters(
     p_eps_m double precision default 1000,
     p_min_points integer default 10,
@@ -18,26 +20,28 @@ create or replace function pudu.pudu_clusters(
 returns table (cluster_id integer, pudus bigint, first_date date, last_date date, geom geometry)
 language sql stable as $$
     with pts as (
-        select o.id, o.observation_date, st_transform(o.geom, 32718) as g
+        select st_transform(o.geom, 32718) as g, count(*) as n,
+               min(o.observation_date) as d0, max(o.observation_date) as d1
         from pudu.observation o
         join pudu.mv_pudu_risk k on k.id = o.id
         where o.species_id = (select s.id from pudu.species s where s.code = 'pudu')
           and not k.in_water
           and (p_max_uncertainty_m is null or o.uncertainty_m is null or o.uncertainty_m <= p_max_uncertainty_m)
+        group by o.geom
     ), c as (
-        select pts.id, pts.observation_date, pts.g,
-               st_clusterdbscan(pts.g, p_eps_m, p_min_points) over () as cid
+        select pts.g, pts.n, pts.d0, pts.d1,
+               st_clusterdbscan(pts.g, p_eps_m, 1) over () as cid
         from pts
     )
-    select c.cid, count(*), min(c.observation_date), max(c.observation_date),
+    select c.cid, sum(c.n)::bigint, min(c.d0), max(c.d1),
            st_transform(st_multi(st_collectionextract(
-               st_buffer(st_concavehull(st_collect(c.g), 0.8), 100), 3)), 4326)
+               st_union(st_buffer(c.g, p_eps_m / 2)), 3)), 4326)
     from c
-    where c.cid is not null
     group by c.cid
+    having sum(c.n) >= p_min_points
 $$;
 
-drop materialized view if exists pudu.mv_pudu_cluster;
+drop materialized view if exists pudu.mv_pudu_cluster cascade;
 create materialized view pudu.mv_pudu_cluster as
 select c.cluster_id, c.pudus, c.first_date, c.last_date,
        round((st_area(c.geom::geography) / 1e6)::numeric, 2) as area_km2,
@@ -53,7 +57,7 @@ create index mv_pudu_cluster_gix on pudu.mv_pudu_cluster using gist (geom);
 -- Amenazas activas por celda, cada una suma 1 si se cumple su umbral (columnas de p).
 --   bajo 0 o 1, medio 2, alto 3 o 4. Celdas con más de la mitad de agua se marcan 'agua' y no se clasifican.
 -- Los registros con incertidumbre mayor a 1000 m se descartan, igual que en pudu_threats.
-drop materialized view if exists pudu.mv_risk_grid;
+drop materialized view if exists pudu.mv_risk_grid cascade;
 create materialized view pudu.mv_risk_grid as
 with p as (
     select 1500::double precision as cell_edge_m,

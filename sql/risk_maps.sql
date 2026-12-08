@@ -58,8 +58,8 @@ cross join lateral (
 where p.species_id = (select s.id from pudu.species s where s.code = 'pudu');
 create index mv_pudu_road_distance_id_idx on pudu.mv_pudu_road_distance (id);
 
--- Optimización: áreas protegidas subdivididas. Los polígonos SNASPE pesan cientos de KB y cada
--- ST_Intersects los leía completos. Cada parte conserva el id y cubre el área, usar count(distinct) al contar puntos.
+-- Áreas protegidas subdivididas. Se usa solo para medir caminos dentro de cada área (st_intersection).
+-- Para contar puntos fue más lenta que el polígono completo, ver perf_comparison.sql.
 create materialized view pudu.mv_protected_area_sub as
 select id as protected_area_id, name, protected_area_type, st_subdivide(geom, 255) as geom
 from pudu.protected_area;

@@ -1,6 +1,6 @@
 -- Consultas del análisis avanzado (Hito 3). Requiere advanced_analysis.sql.
 
--- cluster_calibration | Sensibilidad de DBSCAN a eps y al mínimo de puntos (solo pudúes fuera del agua, incertidumbre hasta 1000 m)
+-- cluster_calibration | Sensibilidad de DBSCAN a eps y al mínimo de pudúes por clúster (solo pudúes fuera del agua, incertidumbre hasta 1000 m)
 with tot as (
     select count(*) as n
     from pudu.observation o
