@@ -1,8 +1,3 @@
- Container pudu-postgis Running 
- Container pudu-postgis Waiting 
- Container pudu-postgis Healthy 
- Container spatial-database-project-perf-run-af495837f1c3 Creating 
- Container spatial-database-project-perf-run-af495837f1c3 Created 
 BEGIN
                                                                                              QUERY PLAN                                                                                             
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

@@ -1,0 +1,319 @@
+                                                                       QUERY PLAN
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=1513398.19..1513398.20 rows=1 width=16) (actual time=28379.962..28379.964 rows=1 loops=1)
+   Buffers: shared hit=828322 read=207
+   InitPlan 2 (returns $1)
+     ->  Index Scan using species_code_key on species  (cost=0.15..8.17 rows=1 width=2) (actual time=0.025..0.026 rows=1 loops=1)
+           Index Cond: (code = 'pudu'::text)
+           Buffers: shared hit=2
+   ->  Append  (cost=0.00..913.19 rows=22640 width=32) (actual time=0.045..8.680 rows=13923 loops=1)
+         Buffers: shared hit=319
+         ->  Seq Scan on observation_pudu o_1  (cost=0.00..491.04 rows=13923 width=32) (actual time=0.016..7.270 rows=13923 loops=1)
+               Filter: (species_id = $1)
+               Buffers: shared hit=317
+         ->  Seq Scan on observation_puma o_2  (cost=0.00..47.54 rows=1403 width=32) (never executed)
+               Filter: (species_id = $1)
+         ->  Seq Scan on observation_perro o_3  (cost=0.00..261.41 rows=7313 width=32) (never executed)
+               Filter: (species_id = $1)
+         ->  Seq Scan on observation_other o_4  (cost=0.00..0.00 rows=1 width=32) (never executed)
+               Filter: (species_id = $1)
+   SubPlan 1
+     ->  Aggregate  (cost=66.79..66.80 rows=1 width=8) (actual time=2.037..2.037 rows=1 loops=13923)
+           Buffers: shared hit=828003 read=207
+           ->  Limit  (cost=0.28..4.20 rows=5 width=260) (actual time=0.095..0.164 rows=5 loops=13923)
+                 Buffers: shared hit=639140 read=207
+                 ->  Index Scan using road_geom_gix on road  (cost=0.28..342119.24 rows=436319 width=260) (actual time=0.094..0.163 rows=5 loops=13923)
+                       Order By: (geom <-> o.geom)
+                       Buffers: shared hit=639140 read=207
+ Planning:
+   Buffers: shared hit=831 read=19
+ Planning Time: 1.788 ms
+ Execution Time: 28387.200 ms
+(29 rows)
+
+                                                                                               QUERY PLAN                                                                                                
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=376086.19..376086.22 rows=10 width=16) (actual time=38.047..40.585 rows=10 loops=1)
+   Buffers: shared hit=30381 read=2
+   InitPlan 1 (returns $0)
+     ->  Index Scan using species_code_key on species  (cost=0.15..8.17 rows=1 width=2) (actual time=0.006..0.007 rows=1 loops=1)
+           Index Cond: (code = 'perro'::text)
+           Buffers: shared hit=2
+   InitPlan 2 (returns $1)
+     ->  Index Scan using species_code_key on species species_1  (cost=0.15..8.17 rows=1 width=2) (actual time=0.004..0.004 rows=1 loops=1)
+           Index Cond: (code = 'pudu'::text)
+           Buffers: shared hit=2
+   ->  Sort  (cost=376069.86..376126.46 rows=22640 width=16) (actual time=38.047..40.583 rows=10 loops=1)
+         Sort Key: (count(d.id)) DESC
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=30381 read=2
+         ->  Finalize GroupAggregate  (cost=369844.79..375580.62 rows=22640 width=16) (actual time=37.728..40.510 rows=1024 loops=1)
+               Group Key: p.id
+               Buffers: shared hit=30381 read=2
+               ->  Gather Merge  (cost=369844.79..375127.82 rows=45280 width=16) (actual time=37.725..40.355 rows=1024 loops=1)
+                     Workers Planned: 2
+                     Params Evaluated: $0, $1
+                     Workers Launched: 2
+                     Buffers: shared hit=30381 read=2
+                     ->  Sort  (cost=368844.76..368901.36 rows=22640 width=16) (actual time=30.069..30.082 rows=341 loops=3)
+                           Sort Key: p.id
+                           Sort Method: quicksort  Memory: 49kB
+                           Buffers: shared hit=30377 read=2
+                           Worker 0:  Sort Method: quicksort  Memory: 33kB
+                           Worker 1:  Sort Method: quicksort  Memory: 32kB
+                           ->  Partial HashAggregate  (cost=366980.75..367207.15 rows=22640 width=16) (actual time=29.934..30.014 rows=341 loops=3)
+                                 Group Key: p.id
+                                 Batches: 1  Memory Usage: 849kB
+                                 Buffers: shared hit=30361 read=2
+                                 Worker 0:  Batches: 1  Memory Usage: 801kB
+                                 Worker 1:  Batches: 1  Memory Usage: 801kB
+                                 ->  Nested Loop  (cost=0.40..365912.89 rows=213571 width=16) (actual time=4.745..29.512 rows=3853 loops=3)
+                                       Buffers: shared hit=30361 read=2
+                                       ->  Parallel Append  (cost=0.00..730.63 rows=9433 width=40) (actual time=0.008..1.312 rows=4641 loops=3)
+                                             Buffers: shared hit=317
+                                             ->  Parallel Seq Scan on observation_pudu p_1  (cost=0.00..419.38 rows=8190 width=40) (actual time=0.006..1.077 rows=4641 loops=3)
+                                                   Filter: (species_id = $1)
+                                                   Buffers: shared hit=317
+                                             ->  Parallel Seq Scan on observation_perro p_3  (cost=0.00..223.77 rows=4302 width=40) (never executed)
+                                                   Filter: (species_id = $1)
+                                             ->  Parallel Seq Scan on observation_puma p_2  (cost=0.00..40.32 rows=825 width=40) (never executed)
+                                                   Filter: (species_id = $1)
+                                             ->  Parallel Seq Scan on observation_other p_4  (cost=0.00..0.00 rows=1 width=40) (never executed)
+                                                   Filter: (species_id = $1)
+                                       ->  Append  (cost=0.40..38.67 rows=4 width=40) (actual time=0.005..0.006 rows=1 loops=13923)
+                                             Buffers: shared hit=30044 read=2
+                                             ->  Index Scan using observation_pudu_geom_idx1 on observation_pudu d_1  (cost=0.40..13.01 rows=1 width=40) (never executed)
+                                                   Index Cond: ((geom)::geography && _st_expand((p.geom)::geography, '1000'::double precision))
+                                                   Filter: ((species_id = $0) AND st_dwithin((geom)::geography, (p.geom)::geography, '1000'::double precision, true))
+                                             ->  Index Scan using observation_puma_geom_idx1 on observation_puma d_2  (cost=0.27..12.81 rows=1 width=40) (never executed)
+                                                   Index Cond: ((geom)::geography && _st_expand((p.geom)::geography, '1000'::double precision))
+                                                   Filter: ((species_id = $0) AND st_dwithin((geom)::geography, (p.geom)::geography, '1000'::double precision, true))
+                                             ->  Index Scan using observation_perro_geom_idx1 on observation_perro d_3  (cost=0.28..12.84 rows=1 width=40) (actual time=0.005..0.005 rows=1 loops=13923)
+                                                   Index Cond: ((geom)::geography && _st_expand((p.geom)::geography, '1000'::double precision))
+                                                   Filter: ((species_id = $0) AND st_dwithin((geom)::geography, (p.geom)::geography, '1000'::double precision, true))
+                                                   Rows Removed by Filter: 0
+                                                   Buffers: shared hit=30044 read=2
+                                             ->  Seq Scan on observation_other d_4  (cost=0.00..0.00 rows=1 width=40) (never executed)
+                                                   Filter: ((species_id = $0) AND st_dwithin((geom)::geography, (p.geom)::geography, '1000'::double precision, true))
+ Planning:
+   Buffers: shared hit=101 read=10
+ Planning Time: 0.635 ms
+ Execution Time: 40.933 ms
+(66 rows)
+
+                                                                                                                                                                                 QUERY PLAN                                                                                                                                                                                  
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=18326662.32..18326662.33 rows=1 width=96) (actual time=23029.206..23029.209 rows=1 loops=1)
+   Buffers: shared hit=1395289 read=83
+   InitPlan 1 (returns $0)
+     ->  Index Scan using species_code_key on species s_1  (cost=0.15..8.17 rows=1 width=2) (actual time=0.003..0.003 rows=1 loops=1)
+           Index Cond: (code = 'pudu'::text)
+           Buffers: shared hit=2
+   ->  Nested Loop  (cost=869.72..18326496.13 rows=21069 width=24) (actual time=0.243..23026.646 rows=13511 loops=1)
+         Buffers: shared hit=1395289 read=83
+         ->  Nested Loop  (cost=800.21..16861611.69 rows=21069 width=48) (actual time=0.180..22804.388 rows=13511 loops=1)
+               Buffers: shared hit=1346328 read=73
+               ->  Nested Loop  (cost=76.35..1610206.22 rows=21069 width=40) (actual time=0.058..12435.273 rows=13511 loops=1)
+                     Buffers: shared hit=1215713 read=1
+                     ->  Append  (cost=0.00..961.93 rows=21069 width=36) (actual time=0.007..6.058 rows=13511 loops=1)
+                           Buffers: shared hit=319
+                           ->  Seq Scan on observation_pudu p_1  (cost=0.00..525.85 rows=13478 width=36) (actual time=0.003..4.893 rows=13511 loops=1)
+                                 Filter: (((uncertainty_m IS NULL) OR (uncertainty_m <= '1000'::numeric)) AND (species_id = $0))
+                                 Rows Removed by Filter: 412
+                                 Buffers: shared hit=317
+                           ->  Seq Scan on observation_puma p_2  (cost=0.00..51.05 rows=851 width=36) (never executed)
+                                 Filter: (((uncertainty_m IS NULL) OR (uncertainty_m <= '1000'::numeric)) AND (species_id = $0))
+                           ->  Seq Scan on observation_perro p_3  (cost=0.00..279.69 rows=6739 width=36) (never executed)
+                                 Filter: (((uncertainty_m IS NULL) OR (uncertainty_m <= '1000'::numeric)) AND (species_id = $0))
+                           ->  Seq Scan on observation_other p_4  (cost=0.00..0.00 rows=1 width=36) (never executed)
+                                 Filter: (((uncertainty_m IS NULL) OR (uncertainty_m <= '1000'::numeric)) AND (species_id = $0))
+                     ->  Aggregate  (cost=76.35..76.36 rows=1 width=16) (actual time=0.920..0.920 rows=1 loops=13511)
+                           Buffers: shared hit=1215394 read=1
+                           ->  Nested Loop  (cost=8.71..76.34 rows=1 width=32) (actual time=0.917..0.919 rows=1 loops=13511)
+                                 Join Filter: (d.species_id = s.id)
+                                 Rows Removed by Join Filter: 1308
+                                 Buffers: shared hit=1215394 read=1
+                                 ->  Append  (cost=0.40..62.57 rows=4 width=2) (actual time=0.125..0.768 rows=655 loops=13511)
+                                       Buffers: shared hit=1215391 read=1
+                                       ->  Index Scan using observation_pudu_geom_idx1 on observation_pudu d_1  (cost=0.40..20.93 rows=1 width=2) (actual time=0.124..0.726 rows=654 loops=13511)
+                                             Index Cond: ((geom)::geography && _st_expand((p.geom)::geography, '1000'::double precision))
+                                             Filter: (((uncertainty_m IS NULL) OR (uncertainty_m <= '1000'::numeric)) AND ((observation_date IS NULL) OR (p.observation_date IS NULL) OR (abs((observation_date - p.observation_date)) <= 730)) AND st_dwithin((geom)::geography, (p.geom)::geography, '1000'::double precision, true))
+                                             Rows Removed by Filter: 237
+                                             Buffers: shared hit=1166801
+                                       ->  Index Scan using observation_puma_geom_idx1 on observation_puma d_2  (cost=0.27..20.80 rows=1 width=2) (actual time=0.002..0.003 rows=0 loops=13511)
+                                             Index Cond: ((geom)::geography && _st_expand((p.geom)::geography, '1000'::double precision))
+                                             Filter: (((uncertainty_m IS NULL) OR (uncertainty_m <= '1000'::numeric)) AND ((observation_date IS NULL) OR (p.observation_date IS NULL) OR (abs((observation_date - p.observation_date)) <= 730)) AND st_dwithin((geom)::geography, (p.geom)::geography, '1000'::double precision, true))
+                                             Rows Removed by Filter: 0
+                                             Buffers: shared hit=20116 read=1
+                                       ->  Index Scan using observation_perro_geom_idx1 on observation_perro d_3  (cost=0.28..20.81 rows=1 width=2) (actual time=0.004..0.005 rows=1 loops=13511)
+                                             Index Cond: ((geom)::geography && _st_expand((p.geom)::geography, '1000'::double precision))
+                                             Filter: (((uncertainty_m IS NULL) OR (uncertainty_m <= '1000'::numeric)) AND ((observation_date IS NULL) OR (p.observation_date IS NULL) OR (abs((observation_date - p.observation_date)) <= 730)) AND st_dwithin((geom)::geography, (p.geom)::geography, '1000'::double precision, true))
+                                             Rows Removed by Filter: 0
+                                             Buffers: shared hit=28474
+                                       ->  Seq Scan on observation_other d_4  (cost=0.00..0.00 rows=1 width=2) (actual time=0.000..0.000 rows=0 loops=13511)
+                                             Filter: (((uncertainty_m IS NULL) OR (uncertainty_m <= '1000'::numeric)) AND ((observation_date IS NULL) OR (p.observation_date IS NULL) OR (abs((observation_date - p.observation_date)) <= 730)) AND st_dwithin((geom)::geography, (p.geom)::geography, '1000'::double precision, true))
+                                 ->  Materialize  (cost=8.31..13.66 rows=2 width=34) (actual time=0.000..0.000 rows=2 loops=8845813)
+                                       Buffers: shared hit=3
+                                       ->  Bitmap Heap Scan on species s  (cost=8.31..13.65 rows=2 width=34) (actual time=0.003..0.004 rows=2 loops=1)
+                                             Recheck Cond: (code = ANY ('{perro,puma}'::text[]))
+                                             Heap Blocks: exact=1
+                                             Buffers: shared hit=3
+                                             ->  Bitmap Index Scan on species_code_key  (cost=0.00..8.31 rows=2 width=0) (actual time=0.002..0.002 rows=2 loops=1)
+                                                   Index Cond: (code = ANY ('{perro,puma}'::text[]))
+                                                   Buffers: shared hit=2
+               ->  Aggregate  (cost=723.86..723.87 rows=1 width=8) (actual time=0.767..0.767 rows=1 loops=13511)
+                     Buffers: shared hit=130615 read=72
+                     ->  Bitmap Heap Scan on road r  (cost=4.75..723.75 rows=44 width=0) (actual time=0.741..0.766 rows=1 loops=13511)
+                           Filter: st_dwithin((geom)::geography, (p.geom)::geography, '1000'::double precision, true)
+                           Rows Removed by Filter: 1
+                           Heap Blocks: exact=11739
+                           Buffers: shared hit=130615 read=72
+                           ->  Bitmap Index Scan on road_geog_gix  (cost=0.00..4.74 rows=44 width=0) (actual time=0.013..0.013 rows=1 loops=13511)
+                                 Index Cond: ((geom)::geography && _st_expand((p.geom)::geography, '1000'::double precision))
+                                 Buffers: shared hit=56426 read=1
+         ->  Aggregate  (cost=69.51..69.52 rows=1 width=8) (actual time=0.016..0.016 rows=1 loops=13511)
+               Buffers: shared hit=48961 read=10
+               ->  Bitmap Heap Scan on toponym t  (cost=4.44..69.50 rows=4 width=0) (actual time=0.015..0.015 rows=0 loops=13511)
+                     Filter: ((CASE WHEN (topo_class ~~* '%estancia%'::text) THEN '500'::double precision WHEN (topo_class ~~* ANY ('{"%centro poblado%","%localidad rural%",%caser%,%minero%}'::text[])) THEN '1000'::double precision ELSE NULL::double precision END IS NOT NULL) AND st_dwithin((geom)::geography, (p.geom)::geography, '1000'::double precision, true))
+                     Rows Removed by Filter: 0
+                     Heap Blocks: exact=5536
+                     Buffers: shared hit=48961 read=10
+                     ->  Bitmap Index Scan on toponym_geog_gix  (cost=0.00..4.44 rows=4 width=0) (actual time=0.013..0.013 rows=0 loops=13511)
+                           Index Cond: ((geom)::geography && _st_expand((p.geom)::geography, '1000'::double precision))
+                           Buffers: shared hit=43425 read=10
+ Planning:
+   Buffers: shared hit=466 read=14
+ Planning Time: 1.328 ms
+ Execution Time: 23029.456 ms
+(82 rows)
+
+                                                                                 QUERY PLAN                                                                                 
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=120570.49..120570.50 rows=1 width=8) (actual time=81.826..83.981 rows=1 loops=1)
+   Buffers: shared hit=29373 read=1
+   InitPlan 1 (returns $0)
+     ->  Index Scan using species_code_key on species  (cost=0.15..8.17 rows=1 width=2) (actual time=0.003..0.004 rows=1 loops=1)
+           Index Cond: (code = 'pudu'::text)
+           Buffers: shared hit=2
+   ->  Gather  (cost=120562.11..120562.32 rows=2 width=8) (actual time=76.215..83.971 rows=3 loops=1)
+         Workers Planned: 2
+         Params Evaluated: $0
+         Workers Launched: 2
+         Buffers: shared hit=29373 read=1
+         ->  Partial Aggregate  (cost=119562.11..119562.12 rows=1 width=8) (actual time=69.501..69.503 rows=1 loops=3)
+               Buffers: shared hit=29371 read=1
+               ->  Nested Loop Semi Join  (cost=0.14..119561.97 rows=55 width=0) (actual time=0.278..69.288 rows=4044 loops=3)
+                     Buffers: shared hit=29371 read=1
+                     ->  Parallel Append  (cost=0.00..730.63 rows=9433 width=32) (actual time=0.009..1.550 rows=4641 loops=3)
+                           Buffers: shared hit=317
+                           ->  Parallel Seq Scan on observation_pudu o_1  (cost=0.00..419.38 rows=8190 width=32) (actual time=0.007..1.292 rows=4641 loops=3)
+                                 Filter: (species_id = $0)
+                                 Buffers: shared hit=317
+                           ->  Parallel Seq Scan on observation_perro o_3  (cost=0.00..223.77 rows=4302 width=32) (never executed)
+                                 Filter: (species_id = $0)
+                           ->  Parallel Seq Scan on observation_puma o_2  (cost=0.00..40.32 rows=825 width=32) (never executed)
+                                 Filter: (species_id = $0)
+                           ->  Parallel Seq Scan on observation_other o_4  (cost=0.00..0.00 rows=1 width=32) (never executed)
+                                 Filter: (species_id = $0)
+                     ->  Index Scan using protected_area_geom_gix on protected_area a  (cost=0.14..12.66 rows=1 width=184032) (actual time=0.014..0.014 rows=1 loops=13923)
+                           Index Cond: (geom && o.geom)
+                           Filter: st_intersects(geom, o.geom)
+                           Rows Removed by Filter: 0
+                           Buffers: shared hit=29054 read=1
+ Planning:
+   Buffers: shared hit=53 read=4
+ Planning Time: 0.811 ms
+ Execution Time: 85.740 ms
+(35 rows)
+
+                                                                                    QUERY PLAN                                                                                     
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=246286.86..246286.87 rows=1 width=8) (actual time=129.933..132.083 rows=1 loops=1)
+   Buffers: shared hit=58277 read=15
+   InitPlan 1 (returns $0)
+     ->  Index Scan using species_code_key on species  (cost=0.15..8.17 rows=1 width=2) (actual time=0.005..0.006 rows=1 loops=1)
+           Index Cond: (code = 'pudu'::text)
+           Buffers: shared hit=2
+   ->  Gather  (cost=246278.48..246278.69 rows=2 width=8) (actual time=129.093..132.076 rows=3 loops=1)
+         Workers Planned: 2
+         Params Evaluated: $0
+         Workers Launched: 2
+         Buffers: shared hit=58277 read=15
+         ->  Partial Aggregate  (cost=245278.48..245278.49 rows=1 width=8) (actual time=123.026..123.027 rows=1 loops=3)
+               Buffers: shared hit=58275 read=15
+               ->  Nested Loop Semi Join  (cost=0.15..245278.48 rows=3 width=0) (actual time=3.413..122.762 rows=4044 loops=3)
+                     Buffers: shared hit=58275 read=15
+                     ->  Parallel Append  (cost=0.00..730.63 rows=9433 width=32) (actual time=0.011..1.787 rows=4641 loops=3)
+                           Buffers: shared hit=317
+                           ->  Parallel Seq Scan on observation_pudu o_1  (cost=0.00..419.38 rows=8190 width=32) (actual time=0.006..1.492 rows=4641 loops=3)
+                                 Filter: (species_id = $0)
+                                 Buffers: shared hit=317
+                           ->  Parallel Seq Scan on observation_perro o_3  (cost=0.00..223.77 rows=4302 width=32) (never executed)
+                                 Filter: (species_id = $0)
+                           ->  Parallel Seq Scan on observation_puma o_2  (cost=0.00..40.32 rows=825 width=32) (never executed)
+                                 Filter: (species_id = $0)
+                           ->  Parallel Seq Scan on observation_other o_4  (cost=0.00..0.00 rows=1 width=32) (never executed)
+                                 Filter: (species_id = $0)
+                     ->  Index Scan using mv_protected_area_sub_gix on mv_protected_area_sub a  (cost=0.15..25.91 rows=2 width=1474) (actual time=0.026..0.026 rows=1 loops=13923)
+                           Index Cond: (geom && o.geom)
+                           Filter: st_intersects(geom, o.geom)
+                           Rows Removed by Filter: 0
+                           Buffers: shared hit=57958 read=15
+ Planning:
+   Buffers: shared hit=38 read=4
+ Planning Time: 1.199 ms
+ Execution Time: 132.113 ms
+(35 rows)
+
+                                                          QUERY PLAN                                                           
+-------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=311.85..311.86 rows=1 width=16) (actual time=2.271..2.272 rows=1 loops=1)
+   Buffers: shared read=103
+   ->  Seq Scan on mv_pudu_road_distance  (cost=0.00..242.23 rows=13923 width=8) (actual time=0.009..1.038 rows=13923 loops=1)
+         Buffers: shared read=103
+ Planning:
+   Buffers: shared hit=24 read=1
+ Planning Time: 0.142 ms
+ Execution Time: 2.283 ms
+(8 rows)
+
+                                                                                QUERY PLAN                                                                                
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=62.53..62.54 rows=1 width=8) (actual time=0.101..0.102 rows=1 loops=1)
+   Buffers: shared hit=10
+   ->  Append  (cost=0.40..62.52 rows=4 width=0) (actual time=0.082..0.099 rows=9 loops=1)
+         Buffers: shared hit=10
+         ->  Index Scan using observation_pudu_geom_idx1 on observation_pudu observation_1  (cost=0.40..20.92 rows=1 width=0) (actual time=0.030..0.030 rows=0 loops=1)
+               Index Cond: ((geom)::geography && _st_expand('0101000020E610000000000000004052C00000000000C044C0'::geography, '10000'::double precision))
+               Filter: st_dwithin((geom)::geography, '0101000020E610000000000000004052C00000000000C044C0'::geography, '10000'::double precision, true)
+               Buffers: shared hit=2
+         ->  Index Scan using observation_puma_geom_idx1 on observation_puma observation_2  (cost=0.27..20.79 rows=1 width=0) (actual time=0.028..0.028 rows=0 loops=1)
+               Index Cond: ((geom)::geography && _st_expand('0101000020E610000000000000004052C00000000000C044C0'::geography, '10000'::double precision))
+               Filter: st_dwithin((geom)::geography, '0101000020E610000000000000004052C00000000000C044C0'::geography, '10000'::double precision, true)
+               Buffers: shared hit=2
+         ->  Index Scan using observation_perro_geom_idx1 on observation_perro observation_3  (cost=0.27..20.79 rows=1 width=0) (actual time=0.023..0.037 rows=9 loops=1)
+               Index Cond: ((geom)::geography && _st_expand('0101000020E610000000000000004052C00000000000C044C0'::geography, '10000'::double precision))
+               Filter: st_dwithin((geom)::geography, '0101000020E610000000000000004052C00000000000C044C0'::geography, '10000'::double precision, true)
+               Buffers: shared hit=6
+         ->  Seq Scan on observation_other observation_4  (cost=0.00..0.00 rows=1 width=0) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: st_dwithin((geom)::geography, '0101000020E610000000000000004052C00000000000C044C0'::geography, '10000'::double precision, true)
+ Planning:
+   Buffers: shared hit=4
+ Planning Time: 0.722 ms
+ Execution Time: 0.128 ms
+(22 rows)
+
+                                                                                             QUERY PLAN                                                                                             
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=358.75..358.76 rows=1 width=8) (actual time=1.356..1.357 rows=1 loops=1)
+   Buffers: shared hit=4 read=19
+   ->  Index Only Scan using observation_pudu_species_id_observation_date_idx on observation_pudu observation  (cost=0.29..323.94 rows=13923 width=0) (actual time=0.037..0.872 rows=13923 loops=1)
+         Index Cond: (species_id = 1)
+         Heap Fetches: 58
+         Buffers: shared hit=4 read=19
+ Planning:
+   Buffers: shared hit=8
+ Planning Time: 0.084 ms
+ Execution Time: 1.365 ms
+(10 rows)
+

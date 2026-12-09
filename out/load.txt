@@ -1,0 +1,9 @@
+                 observations                  | records
+-----------------------------------------------+---------
+ aceptada                                      |   22639
+ duplicado de GBIF                             |   17002
+ puma repetido (mismo sitio y día)             |    2402
+ fuera de Chile (a más de 1 km de toda comuna) |      74
+ fecha futura o anterior a 1900                |       1
+(5 rows)
+

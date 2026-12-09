@@ -1,8 +1,3 @@
- Container pudu-postgis Running 
- Container pudu-postgis Waiting 
- Container pudu-postgis Healthy 
- Container spatial-database-project-quality-run-c7b43933df02 Creating 
- Container spatial-database-project-quality-run-c7b43933df02 Created 
 SELECT 236
 ALTER TABLE
 UPDATE 236
