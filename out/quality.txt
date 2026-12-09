@@ -1,0 +1,211 @@
+ Container pudu-postgis Running 
+ Container pudu-postgis Waiting 
+ Container pudu-postgis Healthy 
+ Container spatial-database-project-quality-run-c7b43933df02 Creating 
+ Container spatial-database-project-quality-run-c7b43933df02 Created 
+SELECT 236
+ALTER TABLE
+UPDATE 236
+ pairs | total_km2 | max_km2 | median_km2 
+-------+-----------+---------+------------
+   236 |   2591.67 | 2448.67 |     0.0000
+(1 row)
+
+      size_band       | pairs 
+----------------------+-------
+ 1) menos de 0,01 km2 |   205
+ 2) 0,01 a 0,1 km2    |    15
+ 3) 0,1 a 1 km2       |     7
+ 4) 1 a 10 km2        |     3
+ 5) 10 km2 o más      |     6
+(5 rows)
+
+      name_a       |  name_b   | overlap_km2 | pct_of_smaller_municipality 
+-------------------+-----------+-------------+-----------------------------
+ Zona sin demarcar | Natales   |   2448.6653 |                       62.28
+ Camiña            | Huara     |     50.0612 |                        2.27
+ Colchane          | Huara     |     23.8435 |                        0.60
+ Huara             | Pica      |     23.4234 |                        0.26
+ Pozo Almonte      | Huara     |     19.5949 |                        0.19
+ Zona sin demarcar | O'Higgins |     13.4153 |                        0.34
+ Huara             | Camarones |      4.1002 |                        0.10
+ Alto Hospicio     | Huara     |      3.7174 |                        0.64
+ Laguna Blanca     | Río Verde |      1.1876 |                        0.03
+ Río Verde         | Natales   |      0.8344 |                        0.01
+ Porvenir          | Timaukel  |      0.7783 |                        0.01
+ O'Higgins         | Tortel    |      0.4500 |                        0.01
+ Cabo de Hornos    | Timaukel  |      0.3394 |                        0.00
+ Cochrane          | Tortel    |      0.2654 |                        0.00
+ Aysén             | Cisnes    |      0.2494 |                        0.00
+(15 rows)
+
+ species | in_overlap_zone 
+---------+-----------------
+(0 rows)
+
+ species | records | in_water 
+---------+---------+----------
+ perro   |    7313 |       58
+ pudu    |   13923 |       54
+ puma    |    1403 |       37
+(3 rows)
+
+ source | body_type | pudus | median_uncertainty_m | unknown_uncertainty 
+--------+-----------+-------+----------------------+---------------------
+ gbif   | Lago      |    52 |                 1000 |                   0
+ gbif   | Laguna    |     2 |                27537 |                   0
+(2 rows)
+
+ species | source | records | unknown | up_to_100m | from_100_to_1000m | over_1000m | pct_over_1000m 
+---------+--------+---------+---------+------------+-------------------+------------+----------------
+ perro   | gbif   |    7313 |     599 |        203 |              6484 |         27 |            0.4
+ pudu    | gbif   |   13918 |      29 |         32 |             13445 |        412 |            3.0
+ pudu    | simbio |       5 |       5 |          0 |                 0 |          0 |            0.0
+ puma    | dryad  |     529 |     529 |          0 |                 0 |          0 |            0.0
+ puma    | gbif   |     869 |      50 |         41 |               417 |        361 |           41.5
+ puma    | simbio |       5 |       5 |          0 |                 0 |          0 |            0.0
+(6 rows)
+
+ pudus | in_water | uncertainty_over_1000m | excluded_by_any | kept  
+-------+----------+------------------------+-----------------+-------
+ 13923 |       54 |                    412 |             440 | 13483
+(1 row)
+
+ year | source | pudus | municipalities | distinct_points 
+------+--------+-------+----------------+-----------------
+ 1907 | gbif   |     1 |              1 |               1
+ 1923 | gbif   |     7 |              1 |               2
+ 1923 | simbio |     2 |              1 |               1
+ 1925 | gbif   |     2 |              1 |               1
+ 1926 | gbif   |     2 |              2 |               2
+ 1933 | gbif   |     1 |              1 |               1
+ 1934 | gbif   |     1 |              1 |               1
+ 1935 | gbif   |     1 |              1 |               1
+ 1936 | gbif   |     1 |              1 |               1
+ 1939 | gbif   |     2 |              2 |               2
+ 1950 | gbif   |     1 |              1 |               1
+ 1952 | gbif   |     1 |              1 |               1
+ 1955 | gbif   |     1 |              1 |               1
+ 1956 | gbif   |     1 |              1 |               1
+ 1959 | gbif   |     1 |              1 |               1
+ 1960 | gbif   |     1 |              1 |               1
+ 1961 | gbif   |     2 |              2 |               2
+ 1971 | gbif   |     2 |              1 |               1
+ 1985 | gbif   |     1 |              1 |               1
+ 2007 | gbif   |     1 |              1 |               1
+ 2009 | gbif   |     3 |              2 |               2
+ 2010 | gbif   |     1 |              1 |               1
+ 2012 | gbif   |     2 |              2 |               2
+ 2013 | gbif   |     2 |              2 |               2
+ 2014 | gbif   |     2 |              2 |               2
+ 2015 | gbif   |     3 |              3 |               3
+ 2016 | gbif   |     8 |              6 |               8
+ 2017 | gbif   |   122 |              9 |              18
+ 2017 | simbio |     1 |              1 |               1
+ 2018 | gbif   |    98 |             11 |              22
+ 2018 | simbio |     1 |              1 |               1
+ 2019 | gbif   |   118 |             12 |              42
+ 2019 | simbio |     1 |              1 |               1
+ 2020 | gbif   |   169 |             13 |              55
+ 2021 | gbif   |  7197 |             17 |             152
+ 2022 | gbif   |  5892 |             21 |             128
+ 2023 | gbif   |    28 |             13 |              28
+ 2024 | gbif   |    42 |             18 |              42
+ 2025 | gbif   |   111 |             15 |             111
+ 2026 | gbif   |    85 |             12 |              85
+(40 rows)
+
+ municipality | pudus | pct_of_window 
+--------------+-------+---------------
+ Ancud        |  3900 |          29.8
+ Dalcahue     |  3240 |          24.8
+ Chaitén      |  2334 |          17.8
+ Chonchi      |  1217 |           9.3
+ Lebu         |  1071 |           8.2
+(5 rows)
+
+ pudus | distinct_points | max_at_one_point | points_with_10_or_more 
+-------+-----------------+------------------+------------------------
+ 13923 |             646 |             2360 |                    128
+(1 row)
+
+ lat_floor | pudu  | puma 
+-----------+-------+------
+       -54 |     0 |   29
+       -53 |     0 |    5
+       -52 |     0 |  203
+       -51 |     0 |  192
+       -49 |     1 |    0
+       -48 |     0 |   52
+       -47 |     3 |  146
+       -46 |     1 |   33
+       -45 |     1 |    2
+       -44 |   110 |    1
+       -43 | 11508 |  138
+       -42 |   305 |   10
+       -41 |   411 |   46
+       -40 |   175 |   97
+       -39 |  1078 |   22
+       -38 |    18 |   73
+       -37 |   304 |    3
+       -36 |     7 |   19
+       -35 |     0 |  208
+       -34 |     0 |   52
+       -33 |     0 |    7
+       -32 |     0 |    1
+       -31 |     0 |    4
+       -30 |     0 |    9
+       -29 |     0 |    4
+       -24 |     0 |    1
+       -23 |     0 |    1
+       -22 |     1 |    1
+       -21 |     0 |    1
+       -20 |     0 |   28
+       -19 |     0 |   11
+       -18 |     0 |    4
+(32 rows)
+
+ municipality |                  region                   | source | observation_date | uncertainty_m |                          locality                          |   lat    |   lon    
+--------------+-------------------------------------------+--------+------------------+---------------+------------------------------------------------------------+----------+----------
+ Calama       | Región de Antofagasta                     | gbif   | 1934-01-01       |               | San Pedro                                                  | -21.9500 | -68.5667
+ Chile Chico  | Región de Aysén del Gral.Ibañez del Campo | gbif   | 2025-12-15       |         26967 |                                                            | -46.7692 | -72.6109
+ Cisnes       | Región de Aysén del Gral.Ibañez del Campo | gbif   | 2012-01-01       |               | Parque Nacional Queulat                                    | -44.3667 | -72.4167
+ Coyhaique    | Región de Aysén del Gral.Ibañez del Campo | gbif   | 2010-01-01       |               | Ambigua; Reserva Nacional Río Simpson                      | -45.5667 | -72.0000
+ Río Ibáñez   | Región de Aysén del Gral.Ibañez del Campo | gbif   | 2009-01-01       |               | Ambigua; Villa Cerro Castillo; RN Cerro Castillo           | -46.0500 | -72.1833
+ Río Ibáñez   | Región de Aysén del Gral.Ibañez del Campo | gbif   | 2009-01-01       |               | Ambigua; Reserva Nacional Cerro Castillo                   | -46.0500 | -72.1833
+ Tortel       | Región de Aysén del Gral.Ibañez del Campo | gbif   | 2016-01-01       |               | Desembocadura río Pascua (Parque La Tapera)                | -48.1735 | -73.4132
+ Cunco        | Región de La Araucanía                    | gbif   | 2023-01-03       |         28181 |                                                            | -38.8581 | -71.8622
+ Galvarino    | Región de La Araucanía                    | gbif   | 1961-12-05       |         11269 | 10 km W of Galvarino                                       | -38.4000 | -72.8978
+ Pitrufquén   | Región de La Araucanía                    | gbif   | 1935-11-01       |               | Pitrufquen                                                 | -38.9833 | -72.6500
+ Temuco       | Región de La Araucanía                    | gbif   | 1907-03-28       |          5683 | Temuco                                                     | -38.7333 | -72.6000
+ Temuco       | Región de La Araucanía                    | gbif   | 2025-01-21       |         28210 |                                                            | -38.6238 | -72.6546
+ Toltén       | Región de La Araucanía                    | gbif   | 1926-03-01       |          3036 | Tolten                                                     | -39.2076 | -73.2099
+ Villarrica   | Región de La Araucanía                    | gbif   | 1926-02-01       |          5999 | Chile, Villarrica                                          | -39.2918 | -72.2250
+ Villarrica   | Región de La Araucanía                    | gbif   | 2024-01-08       |         28151 |                                                            | -39.1770 | -72.1540
+ Arauco       | Región del Bío-Bío                        | gbif   | 2025-10-25       |         28417 |                                                            | -37.3274 | -73.6849
+ Contulmo     | Región del Bío-Bío                        | gbif   | 2021-04-17       |         28300 |                                                            | -38.1389 | -73.1738
+ Curanilahue  | Región del Bío-Bío                        | gbif   | 2024-02-20       |         28388 |                                                            | -37.4263 | -73.4307
+ Hualpén      | Región del Bío-Bío                        | gbif   | 2024-06-29       |         28476 |                                                            | -36.8138 | -73.1737
+ Lota         | Región del Bío-Bío                        | gbif   | 2024-01-28       |         28447 |                                                            | -37.1563 | -73.0904
+ Quilaco      | Región del Bío-Bío                        | gbif   | 1959-07-30       |          4237 | Loncopanque                                                | -37.7667 | -71.7833
+ Santa Juana  | Región del Bío-Bío                        | gbif   |                  |               | Santa Juana, Arauco                                        | -37.1667 | -72.9333
+ Curepto      | Región del Maule                          | gbif   | 2026-02-12       |         28734 |                                                            | -35.0868 | -72.1625
+ Curicó       | Región del Maule                          | gbif   | 2022-11-13       |         28706 |                                                            | -35.2245 | -71.0093
+ Molina       | Región del Maule                          | gbif   | 2025-10-22       |         28706 |                                                            | -35.3627 | -71.0200
+ Río Claro    | Región del Maule                          | gbif   | 2019-11-20       |         28706 |                                                            | -35.2338 | -71.2622
+ Río Claro    | Región del Maule                          | gbif   | 2019-11-21       |         28706 |                                                            | -35.2734 | -71.2522
+ San Clemente | Región del Maule                          | gbif   | 2020-11-27       |         28677 |                                                            | -35.5075 | -71.1245
+ San Clemente | Región del Maule                          | gbif   | 2020-01-25       |         28706 |                                                            | -35.3864 | -71.2230
+ Cochamó      | Región de Los Lagos                       | gbif   | 2022-01-04       |         27754 |                                                            | -41.6694 | -72.1630
+ Los Muermos  | Región de Los Lagos                       | gbif   | 1971-11-03       |          3191 | Fundo El Trebol, Colonia Lipihue, Prov. Valdivia, Valdivia | -41.5167 | -73.6167
+ Los Muermos  | Región de Los Lagos                       | gbif   | 1971-11-03       |          3191 | Fundo El Trebol, Colonia Lipihue, Prov. Valdivia, Valdivia | -41.5167 | -73.6167
+ Maullín      | Región de Los Lagos                       | gbif   | 2019-01-01       |               | Provincia de Llanquihue, Chinquihue                        | -41.6000 | -73.2600
+ Maullín      | Región de Los Lagos                       | gbif   | 2018-01-01       |               | Provincia de Llanquihue, Maullin                           | -41.6300 | -73.5100
+ Osorno       | Región de Los Lagos                       | gbif   | 2024-08-06       |         27939 |                                                            | -40.5485 | -73.2605
+ Puqueldón    | Región de Los Lagos                       | gbif   | 2021-12-05       |         27599 |                                                            | -42.6076 | -73.7082
+ Puqueldón    | Región de Los Lagos                       | gbif   | 2026-02-04       |         27599 |                                                            | -42.6557 | -73.6034
+ Queilén      | Región de Los Lagos                       | gbif   | 2022-10-01       |         27568 |                                                            | -42.9104 | -73.5855
+ Queilén      | Región de Los Lagos                       | gbif   | 2023-10-24       |         27568 |                                                            | -42.8324 | -73.7390
+ Quemchi      | Región de Los Lagos                       | gbif   | 1933-02-01       |               | Chiloe I                                                   | -42.0000 | -73.5000
+(40 rows)
+
