@@ -44,10 +44,13 @@ docker compose run --rm perf         # cada optimización medida contra su alter
 * `pudu.observation_counts(periodo, especie, región)` con periodo `year` o `month`, y `pudu.threat_trend_by_year(radio_m, ventana_años, incertidumbre_max_m)`.
 * `pudu.refresh_derived()` refresca también las vistas nuevas.
 
-## Pendientes
+## Calidad de datos
 
-* Corrección de calidad de datos. Hoy solo se informa (`sql/quality_review.sql`): comunas BCN que se solapan, observaciones sobre cuerpos de agua y registros con incertidumbre alta. Decidir y aplicar la corrección queda pendiente.
-* Descarga automática de Dryad, no es posible por el captcha.
+`docker compose run --rm quality` solo informa y no corrige. Se decidió así en los tres casos.
+
+* Comunas BCN que se solapan. Hay 236 pares y 8 son área real (Huara con Camiña, Colchane, Pica, Pozo Almonte, Camarones y Alto Hospicio, y Zona sin demarcar con Natales y con O'Higgins). Los demás son franjas. Ninguna observación cae en una zona solapada, por lo que ninguna tiene comuna ambigua.
+* Observaciones sobre cuerpos de agua (54 pudú, 58 perro, 37 puma). Se conservan y las excluye el análisis de riesgo (`in_water` en `pudu.mv_pudu_risk`).
+* Incertidumbre mayor a 1000 m (412 pudú, 361 puma, 27 perro). Se conservan y se filtran con el parámetro `incertidumbre_max_m` (1000 por defecto).
 
 ## QGIS
 

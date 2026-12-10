@@ -29,6 +29,16 @@ from q_overlap
 group by 1
 order by 1;
 
+-- overlap_type | Tipo de solape según su ancho medio (2 * área / perímetro)
+select case when 2 * st_area(geom::geography) / nullif(st_perimeter(geom::geography), 0) < 10  then '1) franja (error de borde)'
+            when 2 * st_area(geom::geography) / nullif(st_perimeter(geom::geography), 0) < 100 then '2) franja ancha'
+            else '3) area real' end as overlap_type,
+       count(*) as pairs,
+       round(sum(overlap_km2), 2) as total_km2
+from q_overlap
+group by 1
+order by 1;
+
 -- overlap_top | Los 15 solapes mayores y su peso sobre la comuna más pequeña del par
 select q.name_a, q.name_b, q.overlap_km2,
        round(100 * q.overlap_km2 / nullif(least(ma.area_km2, mb.area_km2), 0), 2) as pct_of_smaller_municipality
@@ -40,9 +50,11 @@ limit 15;
 
 -- overlap_observations | Observaciones dentro de una zona solapada (su comuna es ambigua)
 select sp.code as species, count(distinct o.id) as in_overlap_zone
-from q_overlap q
-join pudu.observation o on q.geom && o.geom and st_intersects(q.geom, o.geom)
-join pudu.species sp on sp.id = o.species_id
+from pudu.species sp
+left join pudu.observation o
+       on o.species_id = sp.id
+      and exists (select 1 from q_overlap q
+                  where q.geom && o.geom and st_intersects(q.geom, o.geom))
 group by sp.code
 order by sp.code;
 
